@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' pulse:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' pulse: data: blob:; media-src 'self' pulse: blob:; connect-src 'self' pulse:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#051642">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PulsePad</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles-mixer.css">
+  <link rel="stylesheet" href="styles-views.css">
+  <link rel="stylesheet" href="styles-metrolist.css">
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-logo" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="12" fill="#699fff"/>
+      <g fill="#051642">
+        <rect x="8" y="16" width="4.4" height="8" rx="2.2"/>
+        <rect x="14.6" y="10" width="4.8" height="20" rx="2.4"/>
+        <rect x="21.6" y="13" width="4.8" height="14" rx="2.4"/>
+        <rect x="28.6" y="16.5" width="4.2" height="7" rx="2.1"/>
+      </g>
+    </symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-studio" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="3.5" width="7.2" height="10.5" rx="2.2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="16.5" width="7.2" height="4" rx="1.8"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M9 18V6.2l10-2v11.6"/><circle cx="6.4" cy="18.2" r="2.6"/><circle cx="16.4" cy="15.8" r="2.6"/><path d="M9 9.4l10-2"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h8.5M17 6h3M4 12h3M11.5 12h8.5M4 18h7M15 18h5"/><circle cx="15" cy="6" r="2.1"/><circle cx="9.3" cy="12" r="2.1"/><circle cx="13" cy="18" r="2.1"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 4 2.2c-.9.5-1.5 1-1.5 2.1"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4l10.8-6.7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+    <symbol id="i-star-filled" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5.2A1.7 1.7 0 0 1 10.7 3.5h2.6A1.7 1.7 0 0 1 15 5.2V7M6.5 7l.8 11.2a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4.4-1 10.2-10.2a2.25 2.25 0 0 0-3.2-3.2L5.2 15.8z"/><path d="M13.8 7.2l3.1 3.1"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M4 16.5v1.8a2.2 2.2 0 0 0 2.2 2.2h11.6a2.2 2.2 0 0 0 2.2-2.2v-1.8"/></symbol>
+    <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.3 4.3L19 7"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 4.2l9 15.3H3z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.8 12a7.8 7.8 0 0 1-13.6 5.3M4.2 12a7.8 7.8 0 0 1 13.6-5.3"/><path d="M18.2 3.6v3.7h-3.7M5.8 20.4v-3.7h3.7"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M9 9V6a3 3 0 0 1 5.8-1M15 10.5V14a3 3 0 0 1-5.2 2M5.5 11.5a6.5 6.5 0 0 0 10.2 5.3M18.5 11.5a6.5 6.5 0 0 1-.5 2.5M12 18v3M8.5 21h7M4 4l16 16"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14.5v-2.3a8 8 0 0 1 16 0v2.3"/><rect x="3" y="13" width="4.6" height="7.2" rx="2.3"/><rect x="16.4" y="13" width="4.6" height="7.2" rx="2.3"/></symbol>
+    <symbol id="i-broadcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3L11.5 5.5v13L7 14.5H4z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.8 7.8 0 0 1 0 10.8"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2H10"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.3 10h.02M9.8 10h.02M13.3 10h.02M16.8 10h.02M6.3 14h.02M17.7 14h.02M8.8 14h6.4"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.2l2 2.2H18a2.5 2.5 0 0 1 2.5 2.5v7.8A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4.5V9h4.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M9.5 14.5l5-5"/><path d="M7.5 11.7l-2 2a3.6 3.6 0 0 0 5.1 5.1l2-2M16.5 12.3l2-2a3.6 3.6 0 0 0-5.1-5.1l-2 2"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h1.8M7.2 8.2v7.6M11.1 5v14M15 8.2v7.6M18.9 10.2v3.6M21.5 12H22"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.4c0 4.6-3 8.2-7.5 9.8-4.5-1.6-7.5-5.2-7.5-9.8V5.8z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.8L4.8 13.4h5.6l-1.2 7.8 8.8-11h-5.8z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.7a1.9 1.9 0 0 0 1.4-3.2 1.9 1.9 0 0 1 1.4-3.2h1.8A2.4 2.4 0 0 0 20.7 12 9 9 0 0 0 12 3z"/><circle cx="7.9" cy="11.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.7" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.3" cy="7.7" r="1.05" fill="currentColor" stroke="none"/><circle cx="16.6" cy="10.9" r="1.05" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <!-- Custom title bar -->
+    <header class="titlebar" id="titlebar">
+      <div class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 40 40"><use href="#i-logo"/></svg></span>
+        <span class="brand-name">PULSEPAD</span>
+        <span class="brand-pill">STUDIO</span>
+      </div>
+      <div class="titlebar-mid">
+        <span class="titlebar-dot"></span>
+        <span>soundpad</span><i>·</i><span>virtual microphone</span><i>·</i><span>mixer</span>
+      </div>
+      <div class="window-controls">
+        <button class="win-btn" id="btnWinMin" type="button" aria-label="Minimize" title="Minimize"><svg class="icon"><use href="#i-min"/></svg></button>
+        <button class="win-btn" id="btnWinMax" type="button" aria-label="Maximize" title="Maximize"><svg class="icon"><use href="#i-max"/></svg></button>
+        <button class="win-btn win-close" id="btnWinClose" type="button" aria-label="Close" title="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <!-- Left navigation rail -->
+      <aside class="rail glass" aria-label="Navigation">
+        <nav class="rail-nav" id="railNav">
+          <span class="rail-indicator" id="railIndicator"></span>
+          <button class="rail-item is-active" type="button" data-view="studio" title="Studio">
+            <span class="rail-icon"><svg class="icon"><use href="#i-studio"/></svg></span>
+            <span class="rail-label">Studio</span>
+          </button>
+          <button class="rail-item" type="button" data-view="library" title="Library">
+            <span class="rail-icon"><svg class="icon"><use href="#i-library"/></svg></span>
+            <span class="rail-label">Library</span>
+          </button>
+          <button class="rail-item" type="button" data-view="settings" title="Settings">
+            <span class="rail-icon"><svg class="icon"><use href="#i-sliders"/></svg></span>
+            <span class="rail-label">Settings</span>
+          </button>
+        </nav>
+        <div class="rail-bottom">
+          <button class="rail-help" id="btnHelp" type="button" title="Virtual microphone setup" aria-label="Virtual microphone setup">
+            <svg class="icon"><use href="#i-help"/></svg>
+            <span class="rail-help-dot" id="railHelpDot"></span>
+          </button>
+          <span class="rail-version">v1.0</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- ============================== STUDIO ============================== -->
+        <section class="view is-active" id="view-studio" data-view="studio">
+          <header class="page-head">
+            <div class="page-heading">
+              <div class="eyebrow"><span class="eyebrow-line"></span>CREATIVE STUDIO</div>
+              <div class="page-title-row">
+                <h1 class="page-title">Soundpad</h1>
+                <span class="page-count" id="studioCount">0 sounds</span>
+              </div>
+              <p class="page-sub" id="studioSub">Your sound. Your broadcast. Add your own sounds and trigger them from pads or keys.</p>
+            </div>
+            <div class="head-actions">
+              <button class="mic-chip" id="micChip" type="button" data-state="loading" title="Open virtual microphone setup">
+                <span class="mic-chip-icon"><svg class="icon"><use href="#i-broadcast"/></svg></span>
+                <span class="mic-chip-text">
+                  <span class="mic-chip-label">Virtual microphone</span>
+                  <span class="mic-chip-value" id="micChipValue">Checking devices…</span>
+                </span>
+                <span class="mic-chip-arrow"><svg class="icon"><use href="#i-chevron"/></svg></span>
+              </button>
+              <button class="btn btn-self-hear" id="btnSelfHear" type="button" aria-pressed="false" title="Hear your own voice in headphones or speakers (monitor)">
+                <svg class="icon"><use href="#i-mic"/></svg><span class="self-hear-label">Hear yourself</span>
+              </button>
+              <button class="btn btn-ghost btn-stop-all" id="btnStopAll" type="button" title="Stop all sounds (Esc)">
+                <svg class="icon"><use href="#i-stop"/></svg><span>Stop all</span><kbd>Esc</kbd>
+              </button>
+            </div>
+          </header>
+
+          <div class="studio-grid">
+            <!-- Pads -->
+            <section class="pad-panel glass" aria-label="Soundpad pads">
+              <div class="pad-toolbar">
+                <div class="search-box">
+                  <svg class="icon"><use href="#i-search"/></svg>
+                  <input type="text" id="padSearch" placeholder="Find a sound…" autocomplete="off" spellcheck="false" aria-label="Search sounds">
+                  <button class="search-clear" id="padSearchClear" type="button" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+                </div>
+                <div class="chips" id="padFilters" role="tablist" aria-label="Filter by category"></div>
+                <button class="btn btn-primary btn-add" id="btnAddSound" type="button" title="Add audio files (you can also drag them into the window)">
+                  <svg class="icon"><use href="#i-plus"/></svg><span>Add sound</span>
+                </button>
+              </div>
+              <div class="studio-onboarding" id="studioOnboarding" hidden>
+                <span class="onb-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+                <div class="onb-text">
+                  <b id="onbTitle">Build your own soundpad</b>
+                  <span id="onbText">Add audio files or record from your microphone — the first sounds land on pads with keys 1–9, 0, −, =.</span>
+                </div>
+                <div class="onb-actions">
+                  <button class="btn btn-primary" id="btnOnbAdd" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>Add sound</span></button>
+                  <button class="btn btn-secondary" id="btnOnbSecondary" type="button"><span id="btnOnbSecondaryLabel">Record from mic</span></button>
+                </div>
+              </div>
+              <div class="pad-grid-wrap" id="padGridWrap">
+                <div class="pad-grid" id="padGrid"></div>
+                <div class="pad-empty-state" id="padEmptyState" hidden>
+                  <div class="pad-empty-orb"><svg class="icon"><use href="#i-search"/></svg></div>
+                  <div class="pad-empty-title">Nothing found</div>
+                  <div class="pad-empty-text">Try a different search or category.</div>
+                  <button class="btn btn-secondary btn-small" id="btnResetPadFilter" type="button">Reset filters</button>
+                </div>
+              </div>
+              <footer class="pad-footer">
+                <div class="legend-hint">
+                  <svg class="icon"><use href="#i-info"/></svg>
+                  <span>Drop files into the window to add sounds. Click a pad to play it.</span>
+                </div>
+                <button class="ghost-link" id="btnGlobalStudio" type="button" title="Toggle global hotkeys">
+                  <span class="status-dot"></span><span id="globalStudioLabel">Global hotkeys off</span>
+                </button>
+              </footer>
+            </section>
+
+            <!-- Mixer -->
+            <aside class="mixer glass" aria-label="Mixer">
+              <div class="mixer-head">
+                <div class="mixer-title-wrap">
+                  <div class="eyebrow small"><span class="eyebrow-line"></span>CONSOLE</div>
+                  <h2 class="panel-title">Mixer</h2>
+                </div>
+                <div class="mixer-head-status">
+                  <span class="mixer-state-dot" id="mixerStateDot"></span>
+                  <span id="masterDb">−∞ dB</span>
+                </div>
+              </div>
+              <div class="scope" aria-hidden="true">
+                <canvas id="scopeCanvas"></canvas>
+                <span class="scope-tag"><i></i>ON AIR</span>
+                <span class="scope-scale">0</span>
+              </div>
+              <div class="strips" id="strips"></div>
+              <div class="routing">
+                <div class="routing-head">
+                  <span class="routing-title"><svg class="icon"><use href="#i-link"/></svg>Routing</span>
+                  <button class="icon-btn tiny" id="btnRefreshDevices" type="button" title="Refresh device list" aria-label="Refresh device list"><svg class="icon"><use href="#i-refresh"/></svg></button>
+                </div>
+                <div class="route-row" id="routeInput">
+                  <span class="route-ico"><svg class="icon"><use href="#i-mic"/></svg></span>
+                  <div class="route-field">
+                    <div class="route-label-row"><span class="route-label">Microphone</span><span class="route-badge" id="inputBadge">…</span></div>
+                    <div class="select-wrap"><select id="selInput" aria-label="Microphone device"></select><svg class="icon select-chev"><use href="#i-chevron"/></svg></div>
+                  </div>
+                </div>
+                <div class="route-row" id="routeBroadcast">
+                  <span class="route-ico"><svg class="icon"><use href="#i-broadcast"/></svg></span>
+                  <div class="route-field">
+                    <div class="route-label-row"><span class="route-label">On Air · virtual microphone</span><span class="route-badge" id="broadcastBadge">…</span></div>
+                    <div class="select-wrap"><select id="selBroadcast" aria-label="Broadcast device"></select><svg class="icon select-chev"><use href="#i-chevron"/></svg></div>
+                  </div>
+                </div>
+                <div class="route-row" id="routeMonitor">
+                  <span class="route-ico"><svg class="icon"><use href="#i-headphones"/></svg></span>
+                  <div class="route-field">
+                    <div class="route-label-row"><span class="route-label">Monitor · headphones / speakers</span><span class="route-badge" id="monitorBadge">…</span></div>
+                    <div class="select-wrap"><select id="selMonitor" aria-label="Monitor device"></select><svg class="icon select-chev"><use href="#i-chevron"/></svg></div>
+                  </div>
+                </div>
+                <div class="route-note" id="routeNote"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================== LIBRARY ============================== -->
+        <section class="view" id="view-library" data-view="library">
+          <header class="page-head">
+            <div class="page-heading">
+              <div class="eyebrow"><span class="eyebrow-line"></span>COLLECTION</div>
+              <div class="page-title-row">
+                <h1 class="page-title">Library</h1>
+                <span class="page-count" id="libraryCount">0 sounds</span>
+              </div>
+              <p class="page-sub">All your sounds in one place: assign them to pads, record from your mic, and add your own files.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-record" id="btnRecord" type="button">
+                <span class="rec-dot"></span><span>Record from mic</span>
+              </button>
+              <button class="btn btn-primary" id="btnAddLibrary" type="button">
+                <svg class="icon"><use href="#i-upload"/></svg><span>Add files</span>
+              </button>
+            </div>
+          </header>
+
+          <section class="library-panel glass" aria-label="Sound library">
+            <div class="library-toolbar">
+              <div class="search-box library-search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input type="text" id="librarySearch" placeholder="Search library…" autocomplete="off" spellcheck="false" aria-label="Search the library">
+                <button class="search-clear" id="librarySearchClear" type="button" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+              </div>
+              <div class="chips" id="libraryFilters" role="tablist" aria-label="Filter library"></div>
+            </div>
+
+            <div class="record-bar" id="recordBar" hidden>
+              <div class="rec-pulse"><span></span></div>
+              <div class="rec-info">
+                <div class="rec-title">Recording from microphone</div>
+                <div class="rec-sub">Speak — the recording is saved to your library and can be assigned to a pad.</div>
+              </div>
+              <div class="rec-meter" aria-hidden="true"><span id="recMeterFill"></span></div>
+              <div class="rec-time" id="recTime">00:00</div>
+              <div class="rec-actions">
+                <button class="btn btn-primary btn-small" id="btnRecStop" type="button"><svg class="icon"><use href="#i-stop"/></svg><span>Stop &amp; save</span></button>
+                <button class="btn btn-ghost btn-small" id="btnRecCancel" type="button">Cancel</button>
+              </div>
+            </div>
+
+            <div class="library-list-head" aria-hidden="true">
+              <span></span><span></span><span>Sound</span><span>Waveform</span><span>Duration</span><span>Actions</span>
+            </div>
+            <div class="library-list" id="libraryList"></div>
+            <div class="library-empty" id="libraryEmpty" hidden>
+              <div class="pad-empty-orb"><svg class="icon"><use href="#i-library"/></svg></div>
+              <div class="pad-empty-title">Nothing here yet</div>
+              <div class="pad-empty-text">Add audio files or record from your microphone.</div>
+              <button class="btn btn-primary btn-small" id="btnAddLibraryEmpty" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>Add files</span></button>
+            </div>
+          </section>
+        </section>
+
+        <!-- ============================== SETTINGS ============================== -->
+        <section class="view" id="view-settings" data-view="settings">
+          <header class="page-head">
+            <div class="page-heading">
+              <div class="eyebrow"><span class="eyebrow-line"></span>CONFIGURATION</div>
+              <div class="page-title-row"><h1 class="page-title">Settings</h1></div>
+              <p class="page-sub">Routing, voice processing, and soundpad behaviour.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-primary" id="btnVirtualFromSettings" type="button">
+                <svg class="icon"><use href="#i-broadcast"/></svg><span>Set up virtual microphone</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="settings-scroll" id="settingsScroll">
+            <div class="settings-grid">
+              <!-- Virtual mic summary -->
+              <section class="settings-card glass card-wide" id="cardVirtual">
+                <div class="card-head">
+                  <div class="card-head-icon violet"><svg class="icon"><use href="#i-broadcast"/></svg></div>
+                  <div>
+                    <h3 class="card-title">Virtual microphone</h3>
+                    <p class="card-sub" id="settingsVirtualText">Checking devices…</p>
+                  </div>
+                  <span class="status-pill" id="settingsVirtualState" data-state="loading">Checking</span>
+                </div>
+                <div class="pipeline" id="settingsPipeline">
+                  <div class="pipe-node"><span class="pipe-ico mic"><svg class="icon"><use href="#i-mic"/></svg></span><span><b>Voice</b><small>Microphone</small></span></div>
+                  <span class="pipe-plus">+</span>
+                  <div class="pipe-node"><span class="pipe-ico pads"><svg class="icon"><use href="#i-wave"/></svg></span><span><b>Soundpad</b><small>Sounds &amp; memes</small></span></div>
+                  <div class="pipe-line"><i></i><span></span></div>
+                  <div class="pipe-node main"><span class="pipe-ico pulse"><svg viewBox="0 0 40 40"><use href="#i-logo"/></svg></span><span><b>PulsePad</b><small>Mixer</small></span></div>
+                  <div class="pipe-line"><i></i><span></span></div>
+                  <div class="pipe-node"><span class="pipe-ico cable"><svg class="icon"><use href="#i-link"/></svg></span><span><b id="settingsCableName">Virtual cable</b><small id="settingsCableSub">not selected</small></span></div>
+                  <div class="pipe-line"><i></i><span></span></div>
+                  <div class="pipe-node"><span class="pipe-ico app"><svg class="icon"><use href="#i-headphones"/></svg></span><span><b>Discord / OBS</b><small id="settingsTargetName">pick the cable output</small></span></div>
+                </div>
+                <div class="card-actions">
+                  <button class="btn btn-primary btn-small" id="btnInstallCableAuto" type="button"><svg class="icon"><use href="#i-upload"/></svg><span>Install cable automatically</span></button>
+                  <button class="btn btn-secondary btn-small" id="btnSettingsHow" type="button"><svg class="icon"><use href="#i-help"/></svg><span>How to set it up</span></button>
+                  <span class="card-hint" id="settingsVirtualHint"></span>
+                </div>
+              </section>
+
+              <!-- App colors (Metrolist-style seed palette) -->
+              <section class="settings-card glass card-wide card-theme" id="cardTheme">
+                <div class="card-head">
+                  <div class="card-head-icon violet"><svg class="icon"><use href="#i-palette"/></svg></div>
+                  <div>
+                    <h3 class="card-title">App colors</h3>
+                    <p class="card-sub">Metrolist-style theming: pick an accent or set your own color — backgrounds, panels, and buttons are recalculated automatically.</p>
+                  </div>
+                  <span class="status-pill theme-seed-pill" id="themeSeedPill">#699FFF</span>
+                </div>
+                <div class="theme-layout">
+                  <div class="theme-preview" aria-hidden="true">
+                    <div class="tp-titlebar"><span class="tp-dot"></span><span class="tp-bars"><i></i><i></i><i></i></span></div>
+                    <div class="tp-body">
+                      <div class="tp-rail"><span class="is-active"></span><span></span><span></span></div>
+                      <div class="tp-main">
+                        <div class="tp-head"><span class="tp-title"></span><span class="tp-pill"></span></div>
+                        <div class="tp-tiles"><span class="is-accent"></span><span></span><span></span><span></span></div>
+                        <div class="tp-mixer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="theme-controls">
+                    <div class="theme-presets" id="themePresets" role="listbox" aria-label="Color presets"></div>
+                    <div class="theme-custom">
+                      <label class="theme-custom-label" for="themeColorInput">
+                        <span class="theme-swatch-input"><input type="color" id="themeColorInput" value="#699fff" aria-label="Custom accent color"></span>
+                        <span class="theme-custom-text"><b>Custom color</b><small>Click the circle or enter HEX</small></span>
+                      </label>
+                      <div class="theme-hex">
+                        <span>#</span><input type="text" id="themeHexInput" value="699FFF" maxlength="6" spellcheck="false" autocomplete="off" aria-label="HEX color code">
+                      </div>
+                      <button class="btn btn-secondary btn-small" id="btnThemeReset" type="button" title="Restore the default color"><svg class="icon"><use href="#i-reset"/></svg><span>Reset</span></button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Processing -->
+              <section class="settings-card glass" id="cardProcessing">
+                <div class="card-head">
+                  <div class="card-head-icon pink"><svg class="icon"><use href="#i-sparkles"/></svg></div>
+                  <div>
+                    <h3 class="card-title">Voice processing</h3>
+                    <p class="card-sub">A clean microphone on air and tidy, controlled sounds.</p>
+                  </div>
+                </div>
+                <div class="setting-list">
+                  <label class="setting-row">
+                    <span class="setting-text"><span class="setting-name">Enhanced noise reduction</span><span class="setting-desc">Light noise reduction is always on; this switch suppresses background noise more between words</span></span>
+                    <input type="checkbox" id="setGate" class="switch-input"><span class="switch" aria-hidden="true"></span>
+                  </label>
+                  <div class="range-row" id="gateThresholdRow">
+                    <div class="range-head"><span>Voice and noise gate threshold</span><output id="gateThresholdVal">−44 dB</output></div>
+                    <input type="range" id="gateThreshold" min="-65" max="-20" step="1" value="-40">
+                  </div>
+                  <label class="setting-row">
+                    <span class="setting-text"><span class="setting-name">Compressor</span><span class="setting-desc">Evens out speech volume</span></span>
+                    <input type="checkbox" id="setCompressor" class="switch-input"><span class="switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="setting-row">
+                    <span class="setting-text"><span class="setting-name">Auto-ducking</span><span class="setting-desc">The soundpad gets quieter while you speak</span></span>
+                    <input type="checkbox" id="setDucking" class="switch-input"><span class="switch" aria-hidden="true"></span>
+                  </label>
+                  <div class="range-row" id="duckAmountRow">
+                    <div class="range-head"><span>Ducking amount</span><output id="duckAmountVal">60%</output></div>
+                    <input type="range" id="duckAmount" min="10" max="95" step="1" value="60">
+                  </div>
+                  <label class="setting-row">
+                    <span class="setting-text"><span class="setting-name">Broadcast limiter</span><span class="setting-desc">Protects the virtual microphone from clipping</span></span>
+                    <input type="checkbox" id="setLimiter" class="switch-input"><span class="switch" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </section>
+
+              <!-- Controls -->
+              <section class="settings-card glass" id="cardControls">
+                <div class="card-head">
+                  <div class="card-head-icon cyan"><svg class="icon"><use href="#i-keyboard"/></svg></div>
+                  <div>
+                    <h3 class="card-title">Controls</h3>
+                    <p class="card-sub">Keys, clicks, and window behaviour.</p>
+                  </div>
+                </div>
+                <div class="setting-list">
+                  <label class="setting-row">
+                    <span class="setting-text"><span class="setting-name">Global hotkeys</span><span class="setting-desc">Pads trigger even when the PulsePad window is not focused</span></span>
+                    <input type="checkbox" id="setGlobalHotkeys" class="switch-input"><span class="switch" aria-hidden="true"></span>
+                  </label>
+                  <div class="setting-note warning" id="globalNote" hidden>
+                    <svg class="icon"><use href="#i-warning"/></svg>
+                    <span>In global mode, assigned keys (for example, 1–0) are captured system-wide. If they get in the way of typing, assign F-keys, Numpad keys, or combinations with Ctrl / Alt.</span>
+                  </div>
+                  <div class="hotkey-issues" id="hotkeyIssues" hidden></div>
+                  <label class="setting-row">
+                    <span class="setting-text"><span class="setting-name">Second click stops playback</span><span class="setting-desc">When off, clicking a playing pad starts the sound again from the beginning</span></span>
+                    <input type="checkbox" id="setClickStop" class="switch-input"><span class="switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="setting-row">
+                    <span class="setting-text"><span class="setting-name">Minimize to tray on close</span><span class="setting-desc">Sounds and the virtual microphone keep running in the background</span></span>
+                    <input type="checkbox" id="setCloseToTray" class="switch-input"><span class="switch" aria-hidden="true"></span>
+                  </label>
+                  <div class="setting-static">
+                    <span class="setting-text"><span class="setting-name">Stop all</span><span class="setting-desc">Instantly stops every sound</span></span>
+                    <span class="keycap-group"><kbd>Esc</kbd></span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Interface & data -->
+              <section class="settings-card glass" id="cardInterface">
+                <div class="card-head">
+                  <div class="card-head-icon amber"><svg class="icon"><use href="#i-sparkles"/></svg></div>
+                  <div>
+                    <h3 class="card-title">Interface &amp; data</h3>
+                    <p class="card-sub">Animations, pads, and the sounds folder.</p>
+                  </div>
+                </div>
+                <div class="setting-list">
+                  <label class="setting-row">
+                    <span class="setting-text"><span class="setting-name">Smooth animations</span><span class="setting-desc">Soft transitions and responsive UI</span></span>
+                    <input type="checkbox" id="setAnimations" class="switch-input"><span class="switch" aria-hidden="true"></span>
+                  </label>
+                </div>
+                <div class="card-actions column">
+                  <button class="btn btn-secondary btn-small btn-wide" id="btnResetPads" type="button"><svg class="icon"><use href="#i-reset"/></svg><span>Clear all pads</span></button>
+                  <button class="btn btn-secondary btn-small btn-wide" id="btnOpenFolder" type="button"><svg class="icon"><use href="#i-folder"/></svg><span>Open sounds folder</span></button>
+                </div>
+                <p class="card-footnote">Clearing pads does not delete your sounds — they stay in the library.</p>
+              </section>
+
+              <!-- About / diagnostics -->
+              <section class="settings-card glass card-about" id="cardAbout">
+                <div class="about-brand">
+                  <span class="about-logo"><svg viewBox="0 0 40 40"><use href="#i-logo"/></svg></span>
+                  <div>
+                    <div class="about-name">PulsePad <span>1.0.0</span></div>
+                    <div class="about-tag">Soundpad, virtual microphone, and mixer in one app. All audio is processed locally.</div>
+                  </div>
+                </div>
+                <div class="about-stats">
+                  <div class="stat"><span class="stat-label">Audio engine</span><span class="stat-value" id="diagEngine">—</span></div>
+                  <div class="stat"><span class="stat-label">Sample rate</span><span class="stat-value" id="diagRate">—</span></div>
+                  <div class="stat"><span class="stat-label">Latency</span><span class="stat-value" id="diagLatency">—</span></div>
+                  <div class="stat"><span class="stat-label">Devices</span><span class="stat-value" id="diagDevices">—</span></div>
+                  <div class="stat"><span class="stat-label">Electron</span><span class="stat-value" id="diagVersion">—</span></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Drag & drop overlay -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-card">
+      <div class="drop-rings"><span></span><span></span><span></span><div class="drop-ico"><svg class="icon"><use href="#i-upload"/></svg></div></div>
+      <div class="drop-title">Drop to add sounds</div>
+      <div class="drop-sub" id="dropSub">MP3, WAV, OGG, FLAC, M4A, OPUS · drop straight onto a pad</div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-layer" id="modalLayer" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+  </div>
+
+  <!-- Context menu -->
+  <div class="ctx-menu" id="ctxMenu" hidden role="menu"></div>
+
+  <!-- Toasts -->
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Audio sinks + file input -->
+  <audio id="broadcastAudio" class="audio-sink" autoplay playsinline></audio>
+  <audio id="monitorAudio" class="audio-sink" autoplay playsinline></audio>
+  <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.opus,.webm,.aif,.aiff" multiple hidden>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

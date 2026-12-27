@@ -1,0 +1,71 @@
+{
+  "name": "pulsepad",
+  "productName": "PulsePad",
+  "version": "1.0.0",
+  "description": "Windows soundpad, mixer, and virtual microphone router with a Material 3 interface",
+  "main": "main.js",
+  "author": "PulsePad contributors",
+  "license": "MIT",
+  "homepage": "https://github.com/vivivilka002/PulsePad#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vivivilka002/PulsePad.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vivivilka002/PulsePad/issues"
+  },
+  "keywords": [
+    "soundpad",
+    "soundboard",
+    "virtual-microphone",
+    "audio-mixer",
+    "vb-cable",
+    "electron",
+    "windows"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node tests/smoke.mjs",
+    "dist": "electron-builder --win portable --x64",
+    "pack": "electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.0.12",
+    "playwright-core": "^1.55.0"
+  },
+  "build": {
+    "appId": "com.pulsepad.studio",
+    "productName": "PulsePad",
+    "copyright": "Copyright © 2026 PulsePad contributors",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "installer.js",
+      "src/**/*",
+      "assets/**/*",
+      "!assets/icon-source.png",
+      "!scripts/**/*",
+      "!tests/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "PulsePad-${version}-portable.${ext}"
+    }
+  }
+}
