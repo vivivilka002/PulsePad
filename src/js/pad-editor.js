@@ -124,6 +124,12 @@ function buildHtml(ctx) {
         <input type="range" id="peVolume" min="0" max="100" step="1" value="${Math.round(draft.volume)}" style="--accent:${esc(draft.color)}">
       </div>
 
+      <div class="hotkey-scope full${app.state.settings.globalHotkeys ? ' is-on' : ''}" id="peHotkeyScope">
+        <span class="hotkey-scope-dot"></span>
+        <span id="peHotkeyScopeText">${app.state.settings.globalHotkeys ? 'Works in Roblox and other apps — global hotkeys are on' : 'Only works inside the PulsePad window'}</span>
+        <button class="hotkey-scope-btn" id="peHotkeyGlobal" type="button"${app.state.settings.globalHotkeys ? ' hidden' : ''}>Enable global hotkeys</button>
+      </div>
+
       <div class="edit-error full" id="peError" role="alert"></div>
     </div>
 
@@ -146,6 +152,17 @@ function syncHotkeyButton(ctx, capturing) {
   btn.classList.toggle('is-capturing', capturing);
   btn.classList.toggle('is-empty', !capturing && !ctx.draft.hotkey);
   btn.innerHTML = hotkeyMarkup(ctx.draft, capturing);
+}
+
+function syncHotkeyScope(ctx) {
+  const row = ctx.card?.querySelector('#peHotkeyScope');
+  if (!row) return;
+  const on = !!ctx.app.state.settings.globalHotkeys;
+  row.classList.toggle('is-on', on);
+  const text = row.querySelector('#peHotkeyScopeText');
+  const btn = row.querySelector('#peHotkeyGlobal');
+  if (text) text.textContent = on ? 'Works in Roblox and other apps — global hotkeys are on' : 'Only works inside the PulsePad window';
+  if (btn) btn.hidden = on;
 }
 
 function syncPreview(ctx) {
@@ -246,6 +263,11 @@ function mount(ctx) {
     draft.hotkey = null;
     setError(ctx, '');
     syncHotkeyButton(ctx, false);
+  });
+
+  card.querySelector('#peHotkeyGlobal')?.addEventListener('click', () => {
+    app.setGlobalHotkeys(true);
+    syncHotkeyScope(ctx);
   });
 
   card.querySelector('#pePlay')?.addEventListener('click', () => {

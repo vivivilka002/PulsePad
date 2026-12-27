@@ -43,6 +43,17 @@ try {
   assert.match(await page.locator('#onbTitle').textContent(), /Build your own soundpad/);
   assert.equal((await page.locator('#btnSelfHear .self-hear-label').textContent()).trim(), 'Hear yourself');
 
+  // Pad editor: an empty pad opens the editor, which can enable global hotkeys.
+  await page.locator('.pad-hit').first().click();
+  await page.waitForSelector('#modalLayer:not([hidden]) #peSave');
+  assert.match(await page.locator('#peHotkeyScope').innerText(), /Only works inside the PulsePad window/);
+  await page.locator('#peHotkeyGlobal').click();
+  await page.waitForFunction(() => document.querySelector('#globalStudioLabel')?.textContent.includes('on'));
+  assert.equal(await page.locator('#peHotkeyGlobal').evaluate((el) => el.hidden), true);
+  assert.match(await page.locator('#peHotkeyScope').innerText(), /global hotkeys are on/);
+  await page.locator('#peSave').click();
+  await page.waitForSelector('#modalLayer', { state: 'hidden' });
+
   // Library and Settings views.
   await page.locator('.rail-item[data-view="library"]').click();
   await page.waitForSelector('#view-library.is-active');

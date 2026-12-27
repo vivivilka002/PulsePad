@@ -86,6 +86,7 @@ If you cancel the Windows UAC prompt during the automatic first-run setup, Pulse
 - You can also **drag audio files from File Explorer** into the window. Dropping a file onto a specific pad assigns it to that pad (the previous sound on the pad is replaced; the old sound stays in the library).
 - Click a pad to play it. By default, a second click stops it; this can be changed in **Settings → Controls**.
 - **Hear yourself** temporarily adds your microphone to the monitor output. It is always off after a restart.
+- **Using hotkeys in Roblox, Discord, or another app:** turn on **Global hotkeys** in the Studio footer (or **Settings → Controls**, or the button in the pad editor). While it is off, pad keys only work when the PulsePad window is focused. When global hotkeys are on, keys are captured system-wide, so plain number keys will not type in other apps — prefer `F`-keys, Numpad keys, or `Ctrl`/`Alt` combinations.
 - The mixer has four strips: **MIC**, **PADS**, **MONITOR**, and **ON AIR**. Each has its own level, pan (MIC/PADS), mute button, meter, and the monitor strip has a microphone-monitoring shortcut.
 
 ### Library
@@ -109,7 +110,7 @@ Recording from the microphone saves a new clip to the library (up to 5 minutes).
 | `1` … `9`, `0`, `-`, `=` | Play pads 1–12 (out of the box) |
 | `Esc` | Stop all sounds |
 | Custom combinations, e.g. `F6` or `Ctrl + Alt + 1` | Assign per pad in the pad editor (click `…` on a pad) |
-| Global hotkeys toggle | Studio footer or **Settings → Controls** |
+| Global hotkeys toggle | Studio footer, pad editor, or **Settings → Controls** |
 
 Global hotkeys are captured system-wide, so number keys may interfere with typing in other apps. Prefer `F`-keys, Numpad keys, or combinations with `Ctrl` / `Alt` when the global mode is enabled.
 
